@@ -1,0 +1,33 @@
+/* Clean Photos. IDEA: a contact sheet of your photos, each with the red map pin it was secretly carrying.
+   Graphite ink, deep violet for actions, pin red only for real leaks. The photo cards are the picture. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f4f7,#0f0f14);--panel:light-dark(#fff,#18181f);--ink:light-dark(#15151c,#ececf2);--mute:light-dark(#56566a,#a3a3b6);
+  --line:light-dark(#dcdce6,#2a2a35);--acc:#5f3dc4;--acc-ink:#fff;--bad:#e03131;--good:#2b8a3e;--warn:#c25e00;
+  --foot-bg:#15151c;--foot-ink:#ececf2}
+.hero{padding-block:clamp(24px,4vw,48px)}
+.hero h1{font-size:clamp(32px,4.6vw,54px);max-width:19ch}
+.hero .lede{margin:12px 0 26px}
+.cp{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:20px;align-items:start}
+@media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.side h2{margin:6px 0 0}
+.drop{display:grid;place-items:center;gap:6px;text-align:center;min-height:210px;padding:20px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.drop strong{color:var(--ink);font-size:19px}.drop span{color:var(--mute);font-size:15px}
+.drop.over,.drop:hover{border-color:var(--acc)}
+.bar{justify-content:space-between;margin-bottom:12px}
+.sum{margin:0;font-weight:650}
+.photos{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.photo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+@media(max-width:560px){.photo{grid-template-columns:minmax(0,1fr)}}
+.thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--bg)}
+.meta h3{font-size:18px;margin-bottom:2px}
+.meta .note{margin:0 0 10px}
+.gave{font-weight:700;margin:0 0 6px}
+.leaks{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.leaks li{padding:6px 10px 6px 30px;border-radius:8px;background:var(--bg);position:relative;font-size:15px;overflow-wrap:anywhere}
+.leaks li::before{content:"";position:absolute;left:10px;top:12px;width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.leaks .lv-bad::before{background:var(--bad)}.leaks .lv-warn::before{background:var(--warn)}.leaks .lv-info::before{background:var(--mute);border-radius:50%}
+.leaks .lv-bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.leaks b{font-weight:700}
+.maplink{display:inline-block;margin:0 0 10px;font-weight:650;color:var(--bad)}
+.verdict{margin:0 0 10px}

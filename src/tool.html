@@ -1,0 +1,32 @@
+<section class="hero">
+<div class="wrap">
+  <h1>{{H1}}</h1>
+  <p class="lede">{{LEDE}}</p>
+  <div class="cp">
+    <div class="card side">
+      <label class="drop" id="drop" for="files">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="9" width="36" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="19" r="3.5" fill="currentColor"/><path d="M8 33l10-9 7 6 5-4 8 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <strong>Drop photos here</strong><span>or choose them. JPEG, PNG, WebP. Up to 100 at once.</span>
+      </label>
+      <input type="file" id="files" accept="image/*" multiple class="vh">
+      <h2>How to clean them</h2>
+      <div class="seg mode" role="group" aria-label="Cleaning mode">
+        <button type="button" data-mode="keep">Same quality</button>
+        <button type="button" data-mode="resize">Resize for listings</button>
+      </div>
+      <p class="note" id="mode-note"></p>
+      <div class="grid2 resize-opts">
+        <label class="f">Longest side<select class="in" id="max"><option value="1080">1080 px (social)</option><option value="1600" selected>1600 px (listings)</option><option value="2048">2048 px (sharp)</option><option value="0">Keep size</option></select></label>
+        <label class="f">Quality<select class="in" id="q"><option value="0.92">High</option><option value="0.85" selected>Good, smaller</option><option value="0.75">Smallest</option></select></label>
+      </div>
+    </div>
+    <div class="results">
+      <div class="row bar">
+        <p id="summary" class="sum" aria-live="polite"></p>
+        <div class="row"><button class="btn pri" id="zip" type="button" disabled>Download all (.zip)</button><button class="btn" id="clear" type="button">Clear</button></div>
+      </div>
+      <ul id="list" class="photos"></ul>
+    </div>
+  </div>
+</div>
+</section>
