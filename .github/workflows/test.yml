@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # test.js uses Pillow as an independent check that cleaned photos still decode
+      - run: pip install pillow
       - run: node test.js
       # build.js also runs the SEO self-check and fails on a bad title, description or H1
       - run: node build.js
