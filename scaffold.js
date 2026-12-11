@@ -1,8 +1,8 @@
 // Static site generator shared by Purvansh's free tools. Each repo carries its own copy; edit build.js, not this file.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 
 const COFFEE = 'https://buymeacoffee.com/purvanshbhatt';
-const AUTHOR = { name: 'Purvansh Bhatt', url: 'https://purvanshbhatt.github.io/' };
+const AUTHOR = { name: 'Purvansh Bhatt', url: 'https://purvanshbhatt.github.io/', sameAs: ['https://github.com/purvanshbhatt'] };
 // Sister tools, linked from every footer.
 const FAMILY = [
   ['forever-qr', 'Forever QR', 'QR codes that never expire'],
@@ -29,13 +29,19 @@ function build(site) {
   const faqLd = faq => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   const faqHtml = faq => faq.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   const urls = [];
+  // Last commit date, so sitemap and schema dates only move when the site changes. Falls back to today without git.
+  let updated = '';
+  try { updated = execSync('git log -1 --format=%cs', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch {}
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(updated)) updated = new Date().toISOString().slice(0, 10);
+  const updatedText = new Date(updated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   function page(p) {
     const depth = p.slug ? p.slug.split('/').length : 0, r = '../'.repeat(depth);
     const url = BASE + '/' + (p.slug ? p.slug + '/' : '');
     const nav = site.pages.filter(x => x.nav).map(x => `<a href="${r}${x.slug ? x.slug + '/' : ''}"${x.slug === p.slug ? ' aria-current="page"' : ''}>${esc(x.nav)}</a>`).join('');
     const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: site.name, url, description: p.desc, applicationCategory: site.category,
-      operatingSystem: 'Any (runs in the browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url } }];
+      operatingSystem: 'Any (runs in the browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, isAccessibleForFree: true, dateModified: updated,
+      author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: AUTHOR.sameAs } }];
     if (p.faq) ld.push(faqLd(p.faq));
     const body = p.body.replace(/\{\{R\}\}/g, r).replace('{{FAQ}}', p.faq ? faqHtml(p.faq) : '');
     const html = `<!DOCTYPE html>
@@ -83,7 +89,7 @@ ${body}
   </div>
   <div class="wrap fine">
     <a href="${r}privacy/">Privacy</a><a href="${REPO}">Source on GitHub</a><a href="${r}llms.txt">llms.txt</a>
-    <span>Made by <a href="${AUTHOR.url}">${AUTHOR.name}</a></span>
+    <span>Made by <a href="${AUTHOR.url}">${AUTHOR.name}</a></span><span>Updated <time datetime="${updated}">${updatedText}</time></span>
   </div>
 </footer>
 ${(p.scripts || site.scripts).map(s => `<script src="${r}${s}"></script>`).join('\n')}
@@ -114,10 +120,9 @@ ${(p.scripts || site.scripts).map(s => `<script src="${r}${s}"></script>`).join(
   fs.renameSync(path.join(OUT, '404', 'index.html'), path.join(OUT, '404.html'));
   fs.rmdirSync(path.join(OUT, '404'));
 
-  const today = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Search engines and AI assistants are welcome to read every page.\nUser-agent: *\nAllow: /\n\n${['ClaudeBot', 'GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'].map(b => `User-agent: ${b}\nAllow: /\n`).join('\n')}\nSitemap: ${BASE}/sitemap.xml\n`);
-  fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${site.name}\n\n> ${site.llms} Free, no account. Runs entirely in the browser; the page's Content-Security-Policy blocks network requests, so nothing is uploaded. Made by ${AUTHOR.name} (${AUTHOR.url}).\n\n## Pages\n${site.pages.filter(p => !p.noindex).map(p => `- [${p.title.split(' | ')[0]}](${BASE}/${p.slug ? p.slug + '/' : ''}): ${p.desc}`).join('\n')}\n\n## About\n- [Privacy](${BASE}/privacy/)\n- Source: ${REPO}\n- Funding: Buy Me a Coffee (${COFFEE})\n`);
+  fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${site.name}\n\n> ${site.llms} Free, no account. Runs entirely in the browser; the page's Content-Security-Policy blocks network requests, so nothing is uploaded. Made by ${AUTHOR.name} (${AUTHOR.url}).\n\n## Pages\n${site.pages.filter(p => !p.noindex).map(p => `- [${p.title.split(' | ')[0]}](${BASE}/${p.slug ? p.slug + '/' : ''}): ${p.desc}`).join('\n')}\n\n## About\n- [Privacy](${BASE}/privacy/)\n- Source: ${REPO}\n- Funding: Buy Me a Coffee (${COFFEE})\n\n## Common questions\n${[...new Map(site.pages.filter(p => p.faq && !p.noindex).flatMap(p => p.faq)).entries()].map(([q, a]) => `\n### ${q}\n${a}\n`).join('')}`);
 
   // Self-check: one h1, title <= 65 chars, description <= 160 chars, canonical on every indexable page.
   let ok = true;
