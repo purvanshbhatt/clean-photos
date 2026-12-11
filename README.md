@@ -25,7 +25,7 @@ Everything runs in your browser. Every page ships a Content-Security-Policy with
 ## Run, test, build
 
 ```
-node test.js     # core logic tests
+node test.js     # core logic tests (needs Python with Pillow: pip install pillow)
 node build.js    # builds dist/ (BASE=https://your.domain node build.js for your own domain)
 cd dist && python3 -m http.server 8000
 ```
